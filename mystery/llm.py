@@ -4,9 +4,11 @@ Any failure (no key, package missing, timeout, rate limit) raises AIUnavailable
 so callers can fall back to scripted dialogue. The game never depends on it.
 """
 import logging
+import time
 from functools import lru_cache
 
 from mystery import settings
+from mystery.meter import meter
 
 log = logging.getLogger("hartwell.ai")
 
@@ -31,7 +33,7 @@ def get_llm():
     return ChatOpenAI(
         model=options["model"],
         api_key=options["api_key"],
-        temperature=0.9,
+        temperature=1,
         timeout=settings.AI_TIMEOUT_SECONDS,
         max_retries=0,
         max_tokens=120,
@@ -39,14 +41,21 @@ def get_llm():
 
 
 def ask(system: str, user: str) -> str:
+    """One model call. Time and tokens are recorded in mystery.meter."""
     try:
-        from langchain_core.messages import HumanMessage, SystemMessage
-
-        msg = get_llm().invoke([SystemMessage(system), HumanMessage(user)])
+        llm = get_llm()
     except AIUnavailable:
+        meter.fail()
         raise
-    except Exception as exc:  # network errors, timeouts, quota...
+    started = time.perf_counter()
+    try:
+        # Plain (role, text) tuples are accepted by every LangChain chat model.
+        msg = llm.invoke([("system", system), ("human", user)])
+    except Exception as exc:  # network errors, timeouts, invalid key, quota...
+        meter.fail()
         log.warning("AI call failed: %s", exc)
         raise AIUnavailable(str(exc)) from exc
+    usage = getattr(msg, "usage_metadata", None) or {}
+    meter.record(time.perf_counter() - started, int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0)))
     content = msg.content if isinstance(msg.content, str) else str(msg.content)
     return content.strip()

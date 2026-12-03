@@ -73,6 +73,14 @@ def openai_settings():
     return {"api_key": key, "model": model}
 
 
+def prices():
+    """Dollars per MILLION tokens, used only by the cost report. None when not set."""
+    try:
+        return {"input": float(env("OPENAI_PRICE_INPUT_PER_M")), "output": float(env("OPENAI_PRICE_OUTPUT_PER_M"))}
+    except ValueError:
+        return None
+
+
 def clean_text(text: str):
     no_ctrl = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", text or "")
     return re.sub(r"\s+", " ", no_ctrl).strip()
