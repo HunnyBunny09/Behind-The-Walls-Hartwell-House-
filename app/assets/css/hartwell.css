@@ -1,0 +1,656 @@
+@import "tailwindcss";
+
+:root {
+  --bg-void: #080706;
+  --bg-wallpaper: #12100e;
+  --bg-panel: #181411;
+  --border-decay: #362c24;
+  --text-parchment: #d6cbb8;
+  --text-dim: #7c7163;
+  --accent-blood: #9e1b1b;
+  --accent-candle: #d48c38;
+  --crt-scanline: rgba(0, 0, 0, 0.35);
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-void);
+    color: var(--text-parchment);
+    font-family: 'Courier Prime', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-candle);
+    outline-offset: 2px;
+  }
+
+  a {
+    color: #e0b27a;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* ---------- Atmosphere ---------- */
+  .house-atmosphere {
+    position: relative;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 50% 25%, rgba(212, 140, 56, 0.07) 0%, rgba(8, 7, 6, 0.96) 75%),
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.012) 0px,
+        rgba(255, 255, 255, 0.012) 2px,
+        transparent 2px,
+        transparent 28px
+      ),
+      var(--bg-wallpaper);
+  }
+
+  /* CRT scanlines */
+  .house-atmosphere::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    background: linear-gradient(var(--crt-scanline) 50%, transparent 50%);
+    background-size: 100% 4px;
+    opacity: 0.45;
+  }
+
+  /* Vignette layer (strength changes with sanity) */
+  .house-atmosphere::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+    transition: background 1s ease;
+  }
+
+  /* ---------- Sanity states ---------- */
+  .sanity-mid {
+    animation: lightFlicker 7s infinite;
+  }
+
+  .sanity-mid::before {
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.7) 100%);
+  }
+
+  .sanity-low .scratched-text {
+    text-shadow: 1px 0 #9e1b1b, -1px 0 #2d5a5a;
+  }
+
+  .sanity-low::before {
+    background: radial-gradient(ellipse at center, transparent 32%, rgba(40, 0, 0, 0.85) 100%);
+  }
+
+  .sanity-low .scratched-text {
+    animation: glitch 3s infinite;
+  }
+
+  .sanity-critical {
+    animation: lightFlicker 2.2s infinite;
+  }
+
+  .sanity-critical::before {
+    background: radial-gradient(ellipse at center, transparent 18%, rgba(60, 0, 0, 0.95) 100%);
+    animation: heartbeatPulse 1.15s ease-in-out infinite;
+  }
+
+  .sanity-critical .scratched-text {
+    text-shadow: 2px 0 #9e1b1b, -2px 0 #2d5a5a;
+    animation: glitch 1.2s infinite;
+  }
+
+  /* Drift only the panels (a transform on the root would break fixed modals) */
+  .sanity-critical .panel-decay {
+    animation: subtleDrift 4s ease-in-out infinite alternate;
+  }
+
+  /* Candle snuffed: dark overlay with a faint hole of light */
+  .room-dark::before {
+    z-index: 40;
+    background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.96) 55%);
+  }
+
+  /* ---------- Fonts ---------- */
+  .font-scratch {
+    font-family: 'Special Elite', cursive;
+  }
+
+  .font-crt {
+    font-family: 'VT323', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .scratched-text {
+    font-family: 'Special Elite', cursive;
+  }
+
+  /* ---------- UI Panels ---------- */
+  .panel-decay {
+    background: rgba(20, 16, 13, 0.92);
+    border: 1px solid var(--border-decay);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+  }
+
+  .btn-horror {
+    background: #1f1915;
+    color: var(--text-parchment);
+    border: 1px solid #4a3b30;
+    padding: 0.6rem 1.1rem;
+    font-family: 'Courier Prime', monospace;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-horror:hover:not(:disabled) {
+    background: #2e241d;
+    border-color: var(--accent-candle);
+    color: #fff;
+    text-shadow: 0 0 8px rgba(212, 140, 56, 0.6);
+  }
+
+  .btn-horror:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .btn-blood {
+    background: #2b0d0d;
+    border-color: var(--accent-blood);
+    color: #f3c6c6;
+  }
+
+  .btn-blood:hover:not(:disabled) {
+    background: #491212;
+    border-color: #df2929;
+    text-shadow: 0 0 8px rgba(223, 41, 41, 0.7);
+  }
+
+  .input-horror {
+    background: #0d0b09;
+    border: 1px solid #42352b;
+    color: var(--text-parchment);
+    padding: 0.7rem 0.9rem;
+    font-family: 'Courier Prime', monospace;
+    width: 100%;
+    outline: none;
+  }
+
+  .input-horror:focus {
+    border-color: var(--accent-candle);
+    box-shadow: 0 0 12px rgba(212, 140, 56, 0.2);
+  }
+
+  /* Torn certificate for non-perfect endings */
+  .certificate-torn {
+    clip-path: polygon(
+      0% 1%, 5% 0%, 12% 2%, 20% 0%, 31% 1%, 45% 0%, 60% 2%, 75% 0%, 88% 1%, 100% 0%,
+      99% 18%, 100% 35%, 98% 52%, 100% 70%, 99% 88%, 100% 100%,
+      85% 98%, 70% 100%, 54% 98%, 38% 100%, 22% 99%, 8% 100%, 0% 98%,
+      1% 82%, 0% 64%, 2% 45%, 0% 25%
+    );
+    background: #14100e !important;
+    border-color: #5e1919 !important;
+  }
+
+  /* ---------- Explorable Floorplan ---------- */
+  .corridor {
+    stroke: #4a3b30;
+    stroke-width: 2.5;
+    stroke-dasharray: 8 6;
+    animation: corridorFlow 40s linear infinite;
+  }
+
+  .corridor-active {
+    stroke: #d48c38;
+    stroke-opacity: 0.55;
+    animation-duration: 10s;
+  }
+
+  .door-marker {
+    fill: #2a211a;
+    stroke: #4a3b30;
+    stroke-width: 1;
+  }
+
+  .room-rect {
+    fill: rgba(20, 16, 13, 0.9);
+    stroke: #362c24;
+    stroke-width: 1.5;
+    transition: fill 0.25s ease, stroke 0.25s ease;
+    cursor: pointer;
+  }
+
+  .room-visited {
+    fill: rgba(42, 33, 26, 0.92);
+    stroke: #57534e;
+  }
+
+  .room-reachable {
+    stroke: #d48c38;
+    stroke-dasharray: 6 4;
+    animation: reachablePulse 1.6s ease-in-out infinite;
+  }
+
+  .room-reachable:hover {
+    fill: rgba(66, 42, 16, 0.45);
+  }
+
+  .room-current {
+    fill: rgba(66, 42, 16, 0.55);
+    stroke: #d48c38;
+    stroke-width: 2;
+  }
+
+  .room-label {
+    font-family: 'Courier Prime', monospace;
+    fill: #a89a86;
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  .room-sublabel {
+    font-family: 'VT323', monospace;
+    fill: #6b5f50;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    pointer-events: none;
+  }
+
+  .lore-marker {
+    fill: #d48c38;
+    font-size: 13px;
+    pointer-events: none;
+    text-shadow: 0 0 6px rgba(212, 140, 56, 0.8);
+  }
+
+  /* The walking candle-bearer */
+  .token {
+    transition: transform 0.7s cubic-bezier(0.45, 0.05, 0.35, 1);
+    pointer-events: none;
+  }
+
+  .token-aura {
+    animation: auraBreathe 3s ease-in-out infinite;
+  }
+
+  .token-body {
+    animation: tokenBob 1.4s ease-in-out infinite;
+  }
+
+  .flame {
+    animation: flameFlicker 0.8s ease-in-out infinite alternate;
+  }
+
+  /* A recovered ledger page */
+  .lore-paper {
+    border-color: #6b5a3a !important;
+    background:
+      linear-gradient(rgba(20, 16, 13, 0.94), rgba(24, 19, 14, 0.96)),
+      repeating-linear-gradient(0deg, transparent 0px, transparent 26px, rgba(212, 140, 56, 0.05) 27px);
+    animation: loreArrive 0.5s ease;
+  }
+}
+
+@keyframes lightFlicker {
+  0%, 94%, 96%, 98%, 100% { opacity: 1; }
+  95%, 97% { opacity: 0.82; }
+}
+
+@keyframes subtleDrift {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(1.5px, -1px) rotate(0.25deg); }
+}
+
+@keyframes glitch {
+  0%, 92%, 100% { transform: none; }
+  93% { transform: translate(-2px, 1px); }
+  95% { transform: translate(2px, -1px); }
+  97% { transform: translate(-1px, 0); }
+}
+
+@keyframes heartbeatPulse {
+  0%, 100% { opacity: 0.85; }
+  15% { opacity: 1; }
+  30% { opacity: 0.8; }
+  45% { opacity: 1; }
+}
+
+.prologue-line {
+  opacity: 0;
+  animation: fadeInLine 1.4s ease forwards;
+}
+
+@keyframes fadeInLine {
+  from { opacity: 0; transform: translateY(6px); filter: blur(2px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes corridorFlow {
+  to { stroke-dashoffset: -560; }
+}
+
+@keyframes reachablePulse {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.3; }
+}
+
+@keyframes auraBreathe {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+@keyframes tokenBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes flameFlicker {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+@keyframes loreArrive {
+  from { opacity: 0; transform: translateY(14px) rotate(-0.6deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* =====================================================================
+   v2 additions — pages, room scenes, sanity effects, transitions
+   ===================================================================== */
+
+/* Page / room transition: a distorted fade */
+.room-enter-active,
+.room-leave-active {
+  transition: opacity 0.45s ease, filter 0.45s ease, transform 0.45s ease;
+}
+.room-enter-from,
+.room-leave-to {
+  opacity: 0;
+  filter: blur(6px) contrast(1.6) sepia(0.6);
+  transform: scale(1.015) skewX(-0.6deg);
+}
+
+/* Dust motes */
+.dust-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  overflow: hidden;
+}
+.dust-mote {
+  position: absolute;
+  bottom: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(230, 210, 170, 0.35);
+  filter: blur(0.5px);
+  animation: dustRise linear infinite;
+}
+@keyframes dustRise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 0.8; }
+  100% { transform: translate(40px, -105vh); opacity: 0; }
+}
+
+/* A silhouette that crosses the screen at low sanity */
+.shadow-figure {
+  position: fixed;
+  bottom: 0;
+  left: -20vw;
+  width: 14vw;
+  min-width: 90px;
+  height: 70vh;
+  pointer-events: none;
+  z-index: 25;
+  background: radial-gradient(ellipse 35% 12% at 50% 10%, rgba(0, 0, 0, 0.9), transparent 70%),
+    radial-gradient(ellipse 45% 55% at 50% 60%, rgba(0, 0, 0, 0.85), transparent 72%);
+  filter: blur(6px);
+  animation: shadowPass 2.8s ease-in-out forwards;
+}
+@keyframes shadowPass {
+  0% { transform: translateX(0); opacity: 0; }
+  20% { opacity: 0.9; }
+  80% { opacity: 0.9; }
+  100% { transform: translateX(140vw); opacity: 0; }
+}
+
+/* Heartbeat red edge at critical sanity */
+.heartbeat-edge {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  box-shadow: inset 0 0 120px 40px rgba(120, 0, 0, 0.55);
+  animation: heartbeatPulse 1.1s ease-in-out infinite;
+}
+
+/* Brief full-screen glitch frame */
+.glitch-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 95;
+  background: repeating-linear-gradient(0deg, rgba(158, 27, 27, 0.18) 0 2px, transparent 2px 7px);
+  mix-blend-mode: screen;
+  animation: glitchFlash 0.35s steps(3) forwards;
+}
+@keyframes glitchFlash {
+  0% { opacity: 1; transform: translateX(-6px); }
+  50% { opacity: 0.6; transform: translateX(5px); }
+  100% { opacity: 0; transform: none; }
+}
+
+.corrupt-text {
+  color: #f87171;
+  text-shadow: 2px 0 #9e1b1b, -2px 0 #2d5a5a;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Room scene ---------- */
+.scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--border-decay);
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.9), 0 10px 30px rgba(0, 0, 0, 0.75);
+}
+.scene-wall {
+  position: absolute;
+  inset: 0 0 22% 0;
+}
+.scene-floor {
+  position: absolute;
+  inset: 78% 0 0 0;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0 2px, transparent 2px 60px);
+}
+.pattern-damask {
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.04) 0 10%, transparent 11%),
+    radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.04) 0 10%, transparent 11%);
+  background-size: 46px 46px;
+}
+.pattern-stripes {
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 12px, transparent 12px 30px);
+}
+.pattern-panels {
+  background-image: linear-gradient(transparent 62%, rgba(0, 0, 0, 0.35) 62% 64%, rgba(255, 255, 255, 0.03) 64%),
+    repeating-linear-gradient(90deg, transparent 0 90px, rgba(0, 0, 0, 0.3) 90px 93px);
+}
+.pattern-books {
+  background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0 3px, transparent 3px 22px);
+}
+.pattern-beams {
+  background-image: repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.5) 0 18px, transparent 18px 120px);
+}
+.pattern-bare {
+  background-image: radial-gradient(ellipse at 30% 40%, rgba(255, 255, 255, 0.03), transparent 60%);
+}
+.scene-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: candleBreath 4s ease-in-out infinite;
+}
+@keyframes candleBreath {
+  0%, 100% { opacity: 0.85; }
+  45% { opacity: 1; }
+  50% { opacity: 0.7; }
+  55% { opacity: 0.95; }
+}
+.scene-fog {
+  position: absolute;
+  inset: auto -20% 0 -20%;
+  height: 45%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 100%, rgba(200, 190, 170, 0.09), transparent 70%);
+  animation: fogDrift 18s ease-in-out infinite alternate;
+}
+@keyframes fogDrift {
+  from { transform: translateX(-4%); }
+  to { transform: translateX(4%); }
+}
+.hotspot {
+  position: absolute;
+  display: block;
+  border: 1px dashed transparent;
+  background: transparent;
+  padding: 0;
+  transition: border-color 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+}
+.hotspot:hover:not(:disabled),
+.hotspot:focus-visible {
+  border-color: rgba(212, 140, 56, 0.7);
+  filter: drop-shadow(0 0 10px rgba(212, 140, 56, 0.55));
+  transform: translateY(-1px);
+}
+.hotspot:disabled {
+  cursor: default;
+}
+.hotspot.is-done {
+  filter: grayscale(0.7) brightness(0.65);
+}
+.hotspot-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: 'VT323', monospace;
+  font-size: 15px;
+  color: #f3d9a8;
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid #4a3b30;
+  padding: 0 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.hotspot:hover .hotspot-label,
+.hotspot:focus-visible .hotspot-label {
+  opacity: 1;
+}
+.inspect-shake {
+  animation: inspectShake 0.5s ease;
+}
+@keyframes inspectShake {
+  0%, 100% { transform: none; }
+  20% { transform: translate(-2px, 1px) rotate(-0.3deg); }
+  40% { transform: translate(2px, -1px) rotate(0.3deg); }
+  60% { transform: translate(-1px, 0); }
+}
+
+/* ---------- Answer badges ---------- */
+.badge-YES { color: #fcd34d; border-color: #b45309; }
+.badge-NO { color: #f87171; border-color: #7f1d1d; }
+.badge-SOMETIMES { color: #c4b5fd; border-color: #5b21b6; }
+.badge-UNSURE { color: #a8a29e; border-color: #57534e; }
+.badge-CORRECT { color: #86efac; border-color: #166534; }
+.badge-WRONG { color: #fca5a5; border-color: #991b1b; }
+
+/* ---------- Discovery / door / modal animations ---------- */
+.discovery-pop {
+  animation: discoveryPop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes discoveryPop {
+  from { opacity: 0; transform: scale(0.85) rotate(-1deg); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.door-left,
+.door-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: repeating-linear-gradient(90deg, #2a1b12 0 40px, #241710 40px 44px);
+  border: 2px solid #120b07;
+  transition: transform 3s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.door-left { left: 0; transform-origin: left center; }
+.door-right { right: 0; transform-origin: right center; }
+.doors-open .door-left { transform: perspective(900px) rotateY(80deg); }
+.doors-open .door-right { transform: perspective(900px) rotateY(-80deg); }
+
+.modal-in {
+  animation: loreArrive 0.45s ease;
+}
+
+/* Text cursor for typewriter lines */
+.type-cursor {
+  display: inline-block;
+  width: 0.5em;
+  animation: flameFlicker 0.6s steps(2) infinite alternate;
+}
+
+/* Lighting dies during the 'light_off' encounter */
+.lights-out .scene-light {
+  opacity: 0.05 !important;
+  animation: none;
+}
+
+/* Accessibility: honour reduced-motion and the in-game "Reduce effects" switch */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+.reduce-fx *,
+.reduce-fx *::before,
+.reduce-fx *::after,
+.reduce-fx::before,
+.reduce-fx::after {
+  animation: none !important;
+}
+.reduce-fx .dust-layer,
+.reduce-fx .shadow-figure,
+.reduce-fx .glitch-flash {
+  display: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}

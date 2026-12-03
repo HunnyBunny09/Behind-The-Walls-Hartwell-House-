@@ -1,0 +1,21 @@
+{
+  "name": "hartwell-house",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "api": "python -m uvicorn mystery.server:app --reload --port 8000",
+    "test:api": "python -m pytest tests -q"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "nuxt": "^4.0.0",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  }
+}

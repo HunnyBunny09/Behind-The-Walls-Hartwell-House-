@@ -1,0 +1,30 @@
+# Secrets — never upload
+.env
+mystery/.env
+twenty/.env
+settings.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Reports (copy the final ones into submission/ by hand)
+reports/
+
+# Node / Nuxt
+node_modules/
+.nuxt/
+.output/
+.data/
+
+# Builds and installers
+build/
+dist/
+
+# Local game database and my backup copy
+mystery/data/
+twenty/data/
+*.sqlite3
+_backup_v1/
