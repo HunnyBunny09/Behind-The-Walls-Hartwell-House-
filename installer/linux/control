@@ -1,0 +1,10 @@
+Package: hartwell-house
+Version: @VERSION@
+Section: games
+Priority: optional
+Architecture: amd64
+Maintainer: Hartwell House <noreply@users.noreply.github.com>
+Depends: libc6 (>= 2.35), xdg-utils
+Description: Hartwell House - a psychological horror Twenty Questions game
+ Eight rooms, twenty questions each, one way out. Bring your own OpenAI API key.
+ Player data is stored in ~/.config/hartwell-house and is kept on uninstall.

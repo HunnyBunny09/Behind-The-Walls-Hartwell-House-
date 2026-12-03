@@ -3,8 +3,8 @@ import threading
 
 import pytest
 
-from mystery import accounts, content, db, game, leaderboard, rules
-from mystery.errors import AppError, Conflict, NotFound, Unauthorized
+from twenty import accounts, content, db, game, leaderboard, rules
+from twenty.errors import AppError, Conflict, NotFound, Unauthorized
 
 from conftest import make_player
 
@@ -50,13 +50,15 @@ def test_concurrent_registrations_get_distinct_ids(dbfile, clock):
     errors, ids = [], []
 
     def worker(i):
-        c = db.connect(dbfile)
-        try:
+        c = None
+        try:   # the very first connections race to set up the database file too
+            c = db.connect(dbfile)
             ids.append(accounts.register(c, f"user{i}", f"u{i}@example.com", "secret123", "secret123")["game_id"])
         except Exception as exc:  # pragma: no cover
             errors.append(exc)
         finally:
-            c.close()
+            if c:
+                c.close()
 
     threads = [threading.Thread(target=worker, args=(i,)) for i in range(15)]
     [t.start() for t in threads]
@@ -77,7 +79,7 @@ def test_login_logout(conn, player):
 
 def test_password_reset_single_use(conn, player, monkeypatch):
     sent = {}
-    monkeypatch.setattr("mystery.mailer.send_mail", lambda to, subj, body: sent.update(body=body))
+    monkeypatch.setattr("twenty.mailer.send_mail", lambda to, subj, body: sent.update(body=body))
     accounts.request_password_reset(conn, "nobody@example.com")   # silent for unknown e-mail
     assert not sent
     accounts.request_password_reset(conn, "alice@example.com")
@@ -92,7 +94,7 @@ def test_password_reset_single_use(conn, player, monkeypatch):
 
 def test_reset_token_expires(conn, player, clock, monkeypatch):
     sent = {}
-    monkeypatch.setattr("mystery.mailer.send_mail", lambda to, subj, body: sent.update(body=body))
+    monkeypatch.setattr("twenty.mailer.send_mail", lambda to, subj, body: sent.update(body=body))
     accounts.request_password_reset(conn, "alice@example.com")
     token = sent["body"].split("token=")[1].split()[0]
     clock.advance(31 * 60)
@@ -373,7 +375,7 @@ def test_certificate(conn, player):
 
 
 def test_ai_cannot_leak_or_change_answer(monkeypatch):
-    from mystery import llm, voice
+    from twenty import llm, voice
     monkeypatch.setattr(llm, "ask", lambda s, u: "No, dear. It is the telephone.")
     line = voice.answer_line("Is it metal?", "YES", 20, "alice", "SOUL-00001", "Foyer")
     assert "telephone" not in line.lower() and line in [t.format(name="alice", soul="SOUL-00001") for t in voice.ANSWER_LINES["high"]["YES"]]

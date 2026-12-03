@@ -2,14 +2,15 @@
 import re
 from types import SimpleNamespace
 
-from mystery import llm, report, rules, settings
-from mystery.meter import meter
+from twenty import llm, report, rules, settings
+from twenty.meter import meter
 
 
 class FakeModel:
     def invoke(self, messages):
         system = messages[0][1]
-        answer = re.search(r"it is: (\w+)", system).group(1)
+        found = re.search(r"it is: (\w+)", system)
+        answer = found.group(1) if found else "OK"
         return SimpleNamespace(content=f"{answer.capitalize()}, dear.", usage_metadata={"input_tokens": 200, "output_tokens": 20})
 
 

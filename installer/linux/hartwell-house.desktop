@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hartwell House
+Comment=A psychological horror Twenty Questions game
+Exec=/opt/hartwell-house/HartwellHouse
+Icon=hartwell-house
+Terminal=false
+Categories=Game;

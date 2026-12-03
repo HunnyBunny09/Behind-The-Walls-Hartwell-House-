@@ -1,0 +1,23 @@
+{
+  "name": "hartwell-house",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --port 3010",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview --port 3010"
+  },
+  "dependencies": {
+    "@fontsource/courier-prime": "^5.0.0",
+    "@fontsource/special-elite": "^5.0.0",
+    "@fontsource/vt323": "^5.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "nuxt": "^4.0.0",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  }
+}

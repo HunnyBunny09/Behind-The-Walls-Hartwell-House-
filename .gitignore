@@ -1,16 +1,17 @@
 # Secrets — never upload
 .env
-mystery/.env
+*.env.local
 twenty/.env
 settings.json
 
 # Python
 .venv/
+venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 
-# Reports (copy the final ones into submission/ by hand)
+# Cost reports (copy the final run into submission/ by hand)
 reports/
 
 # Node / Nuxt
@@ -19,12 +20,13 @@ node_modules/
 .output/
 .data/
 
-# Builds and installers
+# Builds and installers (attach installers to a GitHub Release instead)
 build/
 dist/
+*.spec.bak
 
-# Local game database and my backup copy
-mystery/data/
+# Local databases and personal backups
 twenty/data/
 *.sqlite3
+*.sqlite3-*
 _backup_v1/

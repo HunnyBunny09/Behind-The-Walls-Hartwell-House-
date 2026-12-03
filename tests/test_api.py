@@ -1,11 +1,11 @@
-"""HTTP-level tests (require fastapi + httpx: pip install -r mystery/requirements.txt)."""
+"""HTTP-level tests (require fastapi + httpx: pip install -r twenty/requirements.txt)."""
 import pytest
 
 fastapi = pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
 
-from mystery import rules  # noqa: E402
-from mystery.server import app, login_limiter  # noqa: E402
+from twenty import rules  # noqa: E402
+from twenty.api import app, login_limiter, setup_limiter  # noqa: E402
 
 H = {"X-Requested-With": "hartwell"}
 
@@ -13,6 +13,7 @@ H = {"X-Requested-With": "hartwell"}
 @pytest.fixture()
 def client(dbfile, clock):
     login_limiter.hits.clear()
+    setup_limiter.hits.clear()
     return TestClient(app)
 
 
@@ -86,7 +87,7 @@ def test_leaderboard_endpoint(client):
 
 
 def test_game_works_without_ai(client, monkeypatch):
-    from mystery import game, llm
+    from twenty import game, llm
 
     monkeypatch.setattr(game, "USE_AI", True)
     monkeypatch.setattr(llm, "ask", lambda *a, **k: (_ for _ in ()).throw(llm.AIUnavailable("down")))
@@ -95,3 +96,37 @@ def test_game_works_without_ai(client, monkeypatch):
     r = client.post(f"/api/games/{g['id']}/ask", headers=H, json={"text": "Is it made of metal?"})
     assert r.status_code == 200
     assert r.json()["game"]["last"]["answer"] == "YES" and r.json()["game"]["last"]["dialogue"]
+
+
+# ---------------------------------------------------------------- first-run settings pop-up
+
+def test_setup_flow_never_returns_the_key(client, monkeypatch):
+    from twenty import llm, settings
+
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    assert client.get("/api/setup/status").json()["configured"] is False
+
+    monkeypatch.setattr(llm, "test_key", lambda key, model: (key == "sk-good-key-0000wxyz", "checked"))
+    bad = client.post("/api/setup/test-key", headers=H, json={"api_key": "sk-bad", "model": "m"}).json()
+    assert bad["ok"] is False
+    # Saving an untested bad key is refused.
+    assert client.post("/api/setup/save", headers=H, json={"api_key": "sk-bad", "skip_email": True}).status_code == 400
+    assert client.post("/api/setup/test-key", headers=H, json={"api_key": "sk-good-key-0000wxyz", "model": "m"}).json()["ok"]
+    saved = client.post("/api/setup/save", headers=H, json={"api_key": "sk-good-key-0000wxyz", "model": "m", "skip_email": True})
+    assert saved.status_code == 200
+    body = saved.text
+    assert "sk-good-key" not in body and saved.json()["key_hint"] == "••••wxyz"
+    assert saved.json()["reset_enabled"] in (True, False)
+    assert settings.get("OPENAI_API_KEY") == "sk-good-key-0000wxyz"
+
+
+def test_setup_is_local_only(client):
+    r = client.get("/api/setup/status", headers={"Origin": "https://evil.example"})
+    assert r.status_code == 403
+    r = client.post("/api/setup/save", headers={**H, "Origin": "https://evil.example"}, json={"api_key": "x"})
+    assert r.status_code == 403
+
+
+def test_unknown_host_is_refused(client):
+    assert client.get("/api/health", headers={"host": "evil.example"}).status_code == 400
